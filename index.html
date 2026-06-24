@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7285">
+<meta name="description" content="Teste de Stroop digital (paradigma cor-palavra) com resposta por reconhecimento de voz, tempo de reação por início de voz e exportação de métricas.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stroop Voz">
+<title>Stroop por Voz — Paradigma cor-palavra</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Stroop por Voz","short_name":"Stroop Voz","start_url":".","display":"standalone","background_color":"%230a0c10","theme_color":"%230b7285","description":"Teste de Stroop com resposta por voz","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22%3E%3Crect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230a0c10%22/%3E%3Ctext x=%2296%22 y=%22118%22 font-family=%22sans-serif%22 font-size=%2296%22 font-weight=%22800%22 text-anchor=%22middle%22 fill=%22%2322c55e%22%3ES%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml","purpose":"any"},{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22106%22 fill=%22%230a0c10%22/%3E%3Ctext x=%22256%22 y=%22320%22 font-family=%22sans-serif%22 font-size=%22256%22 font-weight=%22800%22 text-anchor=%22middle%22 fill=%22%2322c55e%22%3ES%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any"}]}'>
+<style>
+  :root{
+    --bg:#f5f7f9; --surface:#ffffff; --surface-2:#fbfcfd;
+    --ink:#171a1f; --muted:#5b6470; --faint:#8b95a1;
+    --line:#e4e8ed; --line-strong:#cfd6dd;
+    --primary:#0b7285; --primary-ink:#ffffff; --primary-hover:#095e6e; --primary-soft:#e2f1f3;
+    --danger:#c0334b; --warn:#9a6b00; --ok:#1f8a52;
+    --stage:#0a0c10; --stage-soft:#11151c; --stage-line:#1d232d; --stage-ink:#e8eaed;
+    --c-vermelho:#ff5252; --c-azul:#5b8cff; --c-verde:#2fd27a; --c-amarelo:#ffd43b;
+    --radius:14px; --radius-sm:10px;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code","Roboto Mono",Consolas,monospace;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans); color:var(--ink); background:var(--bg);
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    min-height:100vh; min-height:100dvh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.012em;line-height:1.2}
+  h1{font-size:1.55rem}
+  h2{font-size:1.15rem}
+  h3{font-size:.95rem}
+  p{margin:.5em 0}
+  .eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+  .muted{color:var(--muted)}
+  .faint{color:var(--faint)}
+  .mono{font-family:var(--mono)}
+  small{font-size:.82rem}
+  a{color:var(--primary)}
+
+  header.app{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .brand{display:flex;gap:13px;align-items:center}
+  .logo{width:46px;height:46px;border-radius:12px;background:var(--stage);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+  .logo span{font-weight:800;font-size:1.5rem;color:var(--c-verde);line-height:1}
+  .brand h1{font-size:1.25rem}
+  .brand .sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card.tight{padding:16px 18px}
+  .card h2{margin-bottom:4px}
+  .card .lead{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+  @media(max-width:640px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+  label.field{display:block;font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:6px}
+  label.field .hint{font-weight:400;color:var(--faint);font-size:.78rem}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;font:inherit;font-size:.92rem;color:var(--ink);background:var(--surface-2);
+    border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:9px 11px;
+  }
+  input:focus,select:focus,textarea:focus,button:focus-visible,.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  textarea{resize:vertical;min-height:60px}
+  input[type=range]{width:100%;accent-color:var(--primary)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    font:inherit;font-weight:600;font-size:.92rem;border-radius:var(--radius-sm);
+    padding:10px 18px;border:1px solid transparent;background:var(--primary);color:var(--primary-ink);
+    transition:background .15s,transform .05s;
+  }
+  .btn:hover{background:var(--primary-hover)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.soft{background:var(--primary-soft);color:var(--primary)}
+  .btn.soft:hover{background:#d3e9eb}
+  .btn.lg{padding:13px 26px;font-size:1rem}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+  details.adv{border:1px solid var(--line);border-radius:var(--radius-sm);padding:0;margin-top:6px;background:var(--surface-2)}
+  details.adv>summary{cursor:pointer;padding:11px 14px;font-weight:600;font-size:.88rem;list-style:none}
+  details.adv>summary::-webkit-details-marker{display:none}
+  details.adv>summary::before{content:"▸";margin-right:8px;color:var(--muted);display:inline-block;transition:transform .15s}
+  details.adv[open]>summary::before{transform:rotate(90deg)}
+  details.adv .body{padding:4px 14px 16px;border-top:1px solid var(--line)}
+
+  .note{font-size:.84rem;border-left:3px solid var(--primary);background:var(--primary-soft);
+    padding:10px 14px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:#0c4b57}
+  .note.warn{border-color:var(--warn);background:#fdf6e3;color:#6b4d00}
+  .note.danger{border-color:var(--danger);background:#fcebee;color:#7a1f30}
+
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:6px 0 0}
+  ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 38px;border-bottom:1px solid var(--line);font-size:.92rem}
+  ol.steps li:last-child{border-bottom:0}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;
+    background:var(--stage);color:#fff;font:700 .8rem/26px var(--mono);text-align:center}
+
+  /* color legend chips */
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:999px;
+    padding:6px 14px 6px 10px;font-weight:700;font-size:.9rem;background:var(--surface)}
+  .swatch{width:16px;height:16px;border-radius:50%;display:inline-block}
+
+  /* meter */
+  .meter-wrap{margin-top:10px}
+  .meter{height:14px;border-radius:999px;background:var(--line);overflow:hidden;position:relative}
+  .meter .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--c-verde),var(--primary));transition:width .03s linear}
+  .meter .thresh{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--danger)}
+  .meter-row{display:flex;justify-content:space-between;font:600 .74rem var(--mono);color:var(--muted);margin-top:5px}
+
+  /* ===== TEST STAGE ===== */
+  #stage{position:fixed;inset:0;background:var(--stage);color:var(--stage-ink);display:none;flex-direction:column;z-index:50}
+  #stage.on{display:flex}
+  .stage-top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;color:#7b8694;font:600 .78rem var(--mono);border-bottom:1px solid var(--stage-line)}
+  .stage-progress{height:3px;background:var(--stage-line)}
+  .stage-progress .bar{height:100%;width:0;background:var(--c-verde);transition:width .25s}
+  .stage-main{flex:1;display:grid;place-items:center;position:relative;padding:20px}
+  #fixation{font-size:clamp(3rem,9vw,5rem);font-weight:300;color:#cfd5dd;display:none}
+  #stimulus{font-weight:800;font-size:clamp(3.2rem,13vw,8rem);letter-spacing:.01em;display:none;text-align:center;user-select:none}
+  #feedback{position:absolute;bottom:14%;font:600 1rem var(--mono);display:none}
+  #blank{display:none}
+  .stage-bottom{padding:14px 20px 22px;border-top:1px solid var(--stage-line)}
+  .stage-meter{height:10px;border-radius:999px;background:#161b23;overflow:hidden;position:relative;max-width:520px;margin:0 auto}
+  .stage-meter .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--c-verde),#7be0ff)}
+  .stage-meter .thresh{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ff6b6b}
+  .stage-readout{display:flex;justify-content:center;gap:26px;margin-top:10px;font:600 .8rem var(--mono);color:#7b8694}
+  .stage-readout b{color:var(--stage-ink)}
+  .kbd-pads{display:none;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .kbd-pad{min-width:120px;border:1px solid var(--stage-line);background:#11151c;color:#fff;border-radius:12px;
+    padding:14px 10px;font-weight:700;cursor:pointer;text-align:center}
+  .kbd-pad .k{display:block;font:600 .72rem var(--mono);color:#7b8694;margin-bottom:6px}
+  .stage-abort{position:absolute;top:12px;right:16px}
+  .mini-btn{background:transparent;border:1px solid var(--stage-line);color:#9aa4b1;border-radius:8px;padding:6px 12px;font:600 .78rem var(--sans);cursor:pointer}
+  .mini-btn:hover{color:#fff;border-color:#3a4452}
+
+  /* ===== RESULTS ===== */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px}
+  .kpi .k-label{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .kpi .k-val{font:700 1.5rem var(--mono);margin-top:6px;letter-spacing:-.02em}
+  .kpi .k-unit{font-size:.85rem;color:var(--faint);font-weight:600}
+  .kpi .k-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+  table.data{width:100%;border-collapse:collapse;font-size:.86rem}
+  table.data th,table.data td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data thead th{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line-strong)}
+  table.data tbody td{font-family:var(--mono)}
+  table.data tbody td:first-child{font-family:var(--sans);font-weight:600}
+  .cond-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+  .review{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm)}
+  .review table{font-size:.8rem}
+  .review td.bad{color:var(--danger)}
+  .review td.editable{cursor:pointer;text-decoration:underline dotted}
+  .tag{display:inline-block;font:600 .7rem var(--mono);padding:2px 7px;border-radius:6px}
+  .tag.ok{background:#e3f5ec;color:var(--ok)}
+  .tag.err{background:#fcebee;color:var(--danger)}
+  .tag.na{background:#eef1f4;color:var(--muted)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--stage);color:#fff;
+    padding:11px 18px;border-radius:10px;font-size:.88rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+  footer.app{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  .hidden{display:none!important}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <header class="app">
+    <div class="brand">
+      <div class="logo"><span>S</span></div>
+      <div>
+        <h1>Stroop por Voz</h1>
+        <div class="sub">Paradigma de interferência cor‑palavra · resposta por reconhecimento de voz</div>
+      </div>
+    </div>
+    <button class="btn ghost hidden" id="installBtn" title="Instalar como aplicativo">Instalar</button>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup">
+
+    <div class="card">
+      <div class="eyebrow">Paradigma</div>
+      <h2>Teste de Stroop digital, tentativa a tentativa</h2>
+      <p class="lead">Em cada tentativa aparece um estímulo central. Você deve <b>falar a cor da tinta</b> (não a palavra escrita), em voz alta, o mais rápido e preciso possível. O tempo de reação é medido pelo <b>início da voz</b> (energia do microfone) e a resposta é codificada por reconhecimento de fala.</p>
+      <div class="legend" id="legendSetup"></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Participante</h3>
+        <div class="grid cols-2" style="margin-top:12px">
+          <div><label class="field">Identificador <span class="hint">(código)</span></label><input type="text" id="pId" placeholder="ex.: P001" autocomplete="off"></div>
+          <div><label class="field">Idade <span class="hint">(anos)</span></label><input type="number" id="pAge" min="0" max="120" placeholder="ex.: 64"></div>
+          <div><label class="field">Sexo</label>
+            <select id="pSex"><option value="">—</option><option>Feminino</option><option>Masculino</option><option>Outro</option></select>
+          </div>
+          <div><label class="field">Escolaridade <span class="hint">(anos)</span></label><input type="number" id="pEdu" min="0" max="30" placeholder="ex.: 12"></div>
+        </div>
+        <div style="margin-top:12px"><label class="field">Observações</label><textarea id="pNotes" placeholder="Lateralidade, condição clínica, medicação, etc."></textarea></div>
+      </div>
+
+      <div class="card">
+        <h3>Configuração</h3>
+        <div class="grid cols-2" style="margin-top:12px">
+          <div>
+            <label class="field">Modo de resposta</label>
+            <select id="cMode"><option value="voice">Voz (reconhecimento)</option><option value="keyboard">Teclado/toque (fallback)</option></select>
+          </div>
+          <div>
+            <label class="field">Idioma da fala</label>
+            <select id="cLang"><option value="pt-BR">Português (BR)</option><option value="pt-PT">Português (PT)</option><option value="en-US">English (US)</option><option value="es-ES">Español</option></select>
+          </div>
+          <div><label class="field">Tentativas / condição</label><input type="number" id="cTrials" value="20" min="4" max="80"></div>
+          <div><label class="field">Prática <span class="hint">(total)</span></label><input type="number" id="cPractice" value="12" min="0" max="36"></div>
+        </div>
+
+        <details class="adv">
+          <summary>Parâmetros avançados de cronometria</summary>
+          <div class="body grid cols-2">
+            <div><label class="field">Fixação <span class="hint">(ms)</span></label><input type="number" id="cFix" value="500" min="0" max="2000"></div>
+            <div><label class="field">Janela máx. de resposta <span class="hint">(ms)</span></label><input type="number" id="cMaxRt" value="2000" min="600" max="6000"></div>
+            <div><label class="field">ISI <span class="hint">(ms)</span></label><input type="number" id="cIsi" value="500" min="0" max="2000"></div>
+            <div><label class="field">Piso de RT válido <span class="hint">(ms)</span></label><input type="number" id="cFloor" value="200" min="0" max="800"></div>
+            <div class="grid" style="grid-column:1/-1">
+              <label class="field" style="display:flex;justify-content:space-between">
+                <span>Sensibilidade da detecção de voz</span><span class="mono faint" id="sensVal">4.0×</span>
+              </label>
+              <input type="range" id="cSens" min="2" max="10" step="0.5" value="4">
+              <small class="faint">Multiplicador sobre o ruído de fundo calibrado. Maior = exige voz mais alta para disparar.</small>
+            </div>
+          </div>
+        </details>
+        <div style="margin-top:10px">
+          <label style="display:flex;gap:8px;align-items:center;font-size:.88rem;cursor:pointer">
+            <input type="checkbox" id="cFeedback" checked> Feedback de acerto na fase de prática
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="compatCard">
+      <h3>Compatibilidade e microfone</h3>
+      <p class="lead" style="margin-top:6px">O reconhecimento de fala funciona melhor no <b>Google Chrome / Microsoft Edge</b> em desktop e exige conexão à internet (o motor é em nuvem). O tempo de reação por início de voz e os demais recursos funcionam offline.</p>
+      <div id="compatMsg"></div>
+    </div>
+
+    <div class="note warn">
+      <b>Nota metodológica.</b> O RT é estimado pelo cruzamento de um limiar de energia do microfone (voice key digital). Voice keys de amplitude podem antecipar/atrasar o início acústico real em dezenas de ms (Kessler et al., 2002; Vogel et al., 2007), e a resolução temporal aqui é limitada a ~1 quadro de animação (≈16 ms). Recomenda‑se calibração silenciosa, ambiente sem ruído e <b>revisão manual das tentativas</b> antes de usar os escores para fins clínicos/de pesquisa. A codificação de acurácia depende do acerto do reconhecedor de fala — confira as tentativas marcadas como não codificadas.
+    </div>
+
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn lg" id="toCalib">Continuar para calibração →</button>
+      <span class="faint" id="setupHint"></span>
+    </div>
+  </section>
+
+  <!-- ============ CALIBRATION ============ -->
+  <section id="calib" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Etapa 1 de 2</div>
+      <h2>Calibração do microfone</h2>
+      <p class="lead">Primeiro medimos o ruído de fundo em silêncio; depois você testa dizendo uma cor. Mantenha o microfone a uma distância constante da boca.</p>
+
+      <div id="micGate">
+        <button class="btn" id="grantMic">Permitir microfone</button>
+        <span class="faint" id="micMsg" style="margin-left:10px"></span>
+      </div>
+
+      <div id="calibPanel" class="hidden">
+        <div class="meter-wrap">
+          <div class="meter"><div class="fill" id="calibFill"></div><div class="thresh" id="calibThresh"></div></div>
+          <div class="meter-row"><span id="calibRms">RMS 0.000</span><span id="calibThreshLbl">limiar 0.000</span></div>
+        </div>
+
+        <div class="btn-row" style="margin-top:16px">
+          <button class="btn soft" id="measureNoise">1 · Medir ruído de fundo (silêncio)</button>
+          <button class="btn soft" id="testVoice">2 · Testar voz</button>
+        </div>
+        <div id="calibStatus" class="note hidden" style="margin-top:14px"></div>
+
+        <details class="adv" style="margin-top:14px">
+          <summary>Ajuste fino da sensibilidade</summary>
+          <div class="body">
+            <label class="field" style="display:flex;justify-content:space-between"><span>Sensibilidade</span><span class="mono faint" id="sensVal2">4.0×</span></label>
+            <input type="range" id="cSens2" min="2" max="10" step="0.5" value="4">
+            <small class="faint">Se a detecção dispara sozinha, aumente. Se não dispara ao falar, diminua.</small>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="backToSetup">← Voltar</button>
+      <button class="btn lg" id="startTask" disabled>Iniciar tarefa →</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Resultados</div>
+      <h2 id="resTitle">Síntese de desempenho</h2>
+      <p class="lead" id="resMeta"></p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="card">
+      <h3>Por condição</h3>
+      <p class="lead" style="margin-top:4px">RT médio calculado sobre tentativas corretas e válidas. IES = RT / acurácia.</p>
+      <div style="overflow-x:auto">
+        <table class="data" id="condTable"></table>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Efeitos Stroop</h3>
+        <div style="overflow-x:auto"><table class="data" id="effectsTable"></table></div>
+      </div>
+      <div class="card">
+        <h3>Distribuição de RT (quantis, ms)</h3>
+        <div style="overflow-x:auto"><table class="data" id="quantTable"></table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>RT médio por condição</h3>
+      <canvas id="chart" width="820" height="300" style="width:100%;height:auto;margin-top:10px"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Revisão de tentativas <span class="faint" style="font-weight:400;font-size:.85rem">— clique em “correção” para reclassificar</span></h3>
+      <p class="lead" style="margin-top:4px" id="reviewSummary"></p>
+      <div class="review"><table class="data" id="reviewTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Exportar</h3>
+      <p class="lead" style="margin-top:4px">Dados completos e métricas para análise (R, planilhas) e laudo.</p>
+      <div class="btn-row">
+        <button class="btn" id="expPdf">Exportar PDF (laudo)</button>
+        <button class="btn ghost" id="expJson">JSON (completo)</button>
+        <button class="btn ghost" id="expCsvTrials">CSV (tentativas)</button>
+        <button class="btn ghost" id="expCsvMetrics">CSV (métricas)</button>
+      </div>
+      <div class="note" style="margin-top:14px">O JSON contém configuração, todas as tentativas e as métricas calculadas. O CSV de tentativas está em formato “long” (uma linha por tentativa), pronto para <code>read.csv()</code>.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn soft" id="restart">Nova aplicação</button>
+    </div>
+  </section>
+
+  <footer class="app">
+    <span>Stroop por Voz · v1.0 · instrumento de pesquisa, sem valor diagnóstico isolado</span>
+    <span class="mono" id="envInfo"></span>
+  </footer>
+</div>
+
+<!-- ============ TEST STAGE (fullscreen) ============ -->
+<div id="stage">
+  <div class="stage-top">
+    <span id="stagePhase">PRÁTICA</span>
+    <span id="stageCounter">0 / 0</span>
+  </div>
+  <div class="stage-progress"><div class="bar" id="stageBar"></div></div>
+  <div class="stage-main">
+    <button class="mini-btn stage-abort" id="abortBtn">Encerrar</button>
+    <div id="fixation">+</div>
+    <div id="stimulus">AZUL</div>
+    <div id="blank"></div>
+    <div id="feedback"></div>
+  </div>
+  <div class="stage-bottom">
+    <div class="stage-meter" id="stageMeterWrap"><div class="fill" id="stageFill"></div><div class="thresh" id="stageThresh"></div></div>
+    <div class="stage-readout" id="voiceReadout">
+      <span>RT <b id="rtReadout">—</b> ms</span>
+      <span>tentativa <b id="trialReadout">—</b></span>
+      <span id="lastWordReadout">ouvido <b>—</b></span>
+    </div>
+    <div class="kbd-pads" id="kbdPads"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Stroop por Voz — instrumento de pesquisa (arquivo único)
+   RT: início de voz via Web Audio (energia RMS)
+   Acurácia: Web Speech API (conteúdo da fala)
+   ============================================================ */
+
+const COLORS = [
+  { name:"vermelho", varc:"--c-vermelho", hex:"#ff5252", aliases:["vermelho","vermelha","vermei","vermeio","red","rojo","encarnado"] },
+  { name:"azul",     varc:"--c-azul",     hex:"#5b8cff", aliases:["azul","asul","azu","blue","azuu"] },
+  { name:"verde",    varc:"--c-verde",    hex:"#2fd27a", aliases:["verde","verdi","green","verd"] },
+  { name:"amarelo",  varc:"--c-amarelo",  hex:"#ffd43b", aliases:["amarelo","amarela","marelo","amarei","yellow","amarillo"] },
+];
+const COLOR_BY_NAME = Object.fromEntries(COLORS.map(c=>[c.name,c]));
+const VERSION = "1.0";
+
+/* ---------- tiny helpers ---------- */
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const now = () => performance.now();
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+function strip(s){return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
+function sd(a){if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/(a.length-1));}
+function sem(a){const s=sd(a);return s==null?null:s/Math.sqrt(a.length);}
+function quantile(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);const idx=(s.length-1)*p;const lo=Math.floor(idx),hi=Math.ceil(idx);return lo===hi?s[lo]:s[lo]+(s[hi]-s[lo])*(idx-lo);}
+function fmt(v,d=0){return v==null||isNaN(v)?"—":Number(v).toFixed(d);}
+function pct(v,d=1){return v==null||isNaN(v)?"—":(v*100).toFixed(d)+"%";}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function colorFromTranscript(text){
+  const words = strip(text).split(/[^a-z]+/).filter(Boolean);
+  for(const w of words){ for(const c of COLORS){ if(c.aliases.includes(w)) return c.name; } }
+  // partial fallback (handles concatenations / mishearings)
+  const flat = strip(text).replace(/\s+/g,"");
+  for(const c of COLORS){ for(const al of c.aliases){ if(al.length>=3 && flat.includes(al)) return c.name; } }
+  return null;
+}
+
+/* ---------- global state ---------- */
+const S = {
+  config:null, participant:null,
+  trials:[], idx:0, phase:"setup",
+  audio:{ ctx:null, stream:null, analyser:null, buf:null, noiseFloor:0, noiseStd:0, threshold:0, sens:4, monitoring:false, level:0 },
+  speech:{ rec:null, supported:false, available:false, trialResults:[], active:false, lang:"pt-BR" },
+  onsetResolver:null, keyResolver:null, aborted:false,
+  metrics:null
+};
+
+/* ---------- build legend ---------- */
+function renderLegend(el){
+  el.innerHTML="";
+  COLORS.forEach(c=>{
+    const chip=document.createElement("span");chip.className="chip";
+    chip.innerHTML=`<span class="swatch" style="background:${c.hex}"></span>${c.name}`;
+    el.appendChild(chip);
+  });
+}
+
+/* ---------- environment / compatibility ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+S.speech.supported = !!SR;
+function detectEnv(){
+  const ua=navigator.userAgent;
+  let b="navegador";
+  if(/Edg\//.test(ua))b="Edge";else if(/Chrome\//.test(ua)&&!/OPR|Edg/.test(ua))b="Chrome";
+  else if(/Firefox\//.test(ua))b="Firefox";else if(/Safari\//.test(ua)&&!/Chrome/.test(ua))b="Safari";
+  $("envInfo").textContent=b+(window.matchMedia("(display-mode: standalone)").matches?" · instalado":"");
+  let html="";
+  if(S.speech.supported){ html+=`<div class="note"><b>Reconhecimento de fala disponível</b> neste navegador (${b}). Mantenha a internet ativa durante a tarefa.</div>`; }
+  else { html+=`<div class="note danger"><b>Reconhecimento de fala não disponível</b> em ${b}. O RT por voz funciona, mas a acurácia não será codificada automaticamente. Use o <b>Chrome/Edge</b> ou selecione o modo <b>Teclado/toque</b>.</div>`; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ html+=`<div class="note danger" style="margin-top:8px"><b>Microfone indisponível</b> neste contexto. É necessário HTTPS (ou localhost). Use o modo Teclado/toque.</div>`; }
+  $("compatMsg").innerHTML=html;
+}
+
+/* ---------- read config from form ---------- */
+function readConfig(){
+  const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v;};
+  S.config={
+    mode:$("cMode").value, lang:$("cLang").value,
+    trialsPerCondition:clamp(Math.round(num("cTrials",20)),4,80),
+    practiceTrials:clamp(Math.round(num("cPractice",12)),0,36),
+    fixationMs:clamp(num("cFix",500),0,2000),
+    maxRtMs:clamp(num("cMaxRt",2000),600,6000),
+    isiMs:clamp(num("cIsi",500),0,2000),
+    rtFloorMs:clamp(num("cFloor",200),0,800),
+    sensitivity:clamp(num("cSens",4),2,10),
+    feedback:$("cFeedback").checked,
+    captureMs:600
+  };
+  S.audio.sens=S.config.sensitivity;
+  S.speech.lang=S.config.lang;
+  S.participant={
+    id:$("pId").value.trim()||"(sem id)", age:$("pAge").value.trim(),
+    sex:$("pSex").value, education:$("pEdu").value.trim(), notes:$("pNotes").value.trim()
+  };
+}
+
+/* ---------- trial generation ---------- */
+function neutralWord(){
+  // non-word X-string, length matched to a random color word (control low-level features)
+  const len = COLORS[Math.floor(Math.random()*COLORS.length)].name.length;
+  return "X".repeat(len);
+}
+function makeBlock(nPerCond, block){
+  const out=[];
+  const conds=["congruent","incongruent","neutral"];
+  conds.forEach(cond=>{
+    // balanced ink colors
+    const inks=[];
+    for(let i=0;i<nPerCond;i++) inks.push(COLORS[i%COLORS.length].name);
+    shuffle(inks).forEach(ink=>{
+      let word;
+      if(cond==="congruent") word=ink;
+      else if(cond==="incongruent"){ const others=COLORS.map(c=>c.name).filter(n=>n!==ink); word=others[Math.floor(Math.random()*others.length)]; }
+      else word=neutralWord();
+      out.push({ block, condition:cond, word, displayWord:word.toUpperCase(), inkColor:ink, inkHex:COLOR_BY_NAME[ink].hex, expectedColor:ink });
+    });
+  });
+  // shuffle with light constraints: avoid >2 same ink in a row; avoid identical consecutive stimulus
+  let arr, ok=false, tries=0;
+  do{
+    arr=shuffle(out); ok=true;
+    for(let i=2;i<arr.length;i++){
+      if(arr[i].inkColor===arr[i-1].inkColor&&arr[i-1].inkColor===arr[i-2].inkColor){ok=false;break;}
+      if(arr[i].displayWord===arr[i-1].displayWord&&arr[i].inkColor===arr[i-1].inkColor){ok=false;break;}
+    }
+  }while(!ok&&++tries<400);
+  return arr;
+}
+function buildTrials(){
+  const test=makeBlock(S.config.trialsPerCondition,"test");
+  let practice=[];
+  if(S.config.practiceTrials>0){
+    const perc=Math.max(1,Math.round(S.config.practiceTrials/3));
+    practice=makeBlock(perc,"practice").slice(0,S.config.practiceTrials);
+  }
+  const all=[...practice,...test];
+  all.forEach((t,i)=>{
+    t.index=i; t.globalIndex=i;
+    t.prevCondition = i>0 && all[i-1].block===t.block ? all[i-1].condition : null;
+    t.rt=null;t.responded=false;t.omission=false;t.transcript="";t.detectedColor=null;
+    t.correct=null;t.responseSource=S.config.mode;t.onsetMethod=S.config.mode==="voice"?"audio-energy":"keypress";
+    t.excludedRt=false;t.excludeReason="";t.manualEdit=false;
+  });
+  S.trials=all;
+  S.testStartIdx=practice.length;
+}
+
+/* ============================================================
+   AUDIO
+   ============================================================ */
+async function initAudio(){
+  if(S.audio.ctx) return true;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(stream);
+  const an=ctx.createAnalyser(); an.fftSize=1024; an.smoothingTimeConstant=0;
+  src.connect(an);
+  S.audio.ctx=ctx;S.audio.stream=stream;S.audio.analyser=an;S.audio.buf=new Float32Array(an.fftSize);
+  startRmsLoop();
+  return true;
+}
+function currentRms(){
+  const an=S.audio.analyser; if(!an) return 0;
+  an.getFloatTimeDomainData(S.audio.buf);
+  let s=0; for(let i=0;i<S.audio.buf.length;i++){const v=S.audio.buf[i];s+=v*v;}
+  return Math.sqrt(s/S.audio.buf.length);
+}
+let _rmsRAF=null, _onsetState={armed:false,startT:0,cross:0,candidate:0};
+function startRmsLoop(){
+  if(_rmsRAF) return;
+  const MIN_FRAMES=2;
+  const loop=()=>{
+    const rms=currentRms(); S.audio.level=rms;
+    // visual meters (map rms to width, ~0..0.15 full)
+    const w=clamp(rms/0.15*100,0,100);
+    const cf=$("calibFill"); if(cf) cf.style.width=w+"%";
+    const sf=$("stageFill"); if(sf) sf.style.width=w+"%";
+    if($("calibRms")) $("calibRms").textContent="RMS "+rms.toFixed(3);
+    // onset detection when armed
+    if(_onsetState.armed){
+      if(rms>=S.audio.threshold){
+        if(_onsetState.cross===0){_onsetState.candidate=now();_onsetState.cross=1;}
+        else _onsetState.cross++;
+        if(_onsetState.cross>=MIN_FRAMES){
+          const t=_onsetState.candidate; _onsetState.armed=false;_onsetState.cross=0;
+          if(S.onsetResolver){const r=S.onsetResolver;S.onsetResolver=null;r(t);}
+        }
+      } else _onsetState.cross=0;
+    }
+    _rmsRAF=requestAnimationFrame(loop);
+  };
+  _rmsRAF=requestAnimationFrame(loop);
+}
+function setThresholdMeters(){
+  const tpos=clamp(S.audio.threshold/0.15*100,0,100);
+  ["calibThresh","stageThresh"].forEach(id=>{const e=$(id);if(e)e.style.left=tpos+"%";});
+  if($("calibThreshLbl")) $("calibThreshLbl").textContent="limiar "+S.audio.threshold.toFixed(3);
+}
+function recomputeThreshold(){
+  S.audio.threshold=Math.max(S.audio.noiseFloor*S.audio.sens, S.audio.noiseFloor+4*S.audio.noiseStd, 0.008);
+  setThresholdMeters();
+}
+async function measureNoise(){
+  const status=$("calibStatus");status.className="note";status.classList.remove("hidden");
+  status.textContent="Medindo ruído de fundo… fique em silêncio.";
+  const samples=[];const t0=now();
+  while(now()-t0<2000){ samples.push(currentRms()); await sleep(30); }
+  S.audio.noiseFloor=mean(samples)||0.003; S.audio.noiseStd=sd(samples)||0.001;
+  recomputeThreshold();
+  status.className="note";status.textContent=`Ruído de fundo: ${S.audio.noiseFloor.toFixed(4)} (±${S.audio.noiseStd.toFixed(4)}). Limiar ajustado para ${S.audio.threshold.toFixed(4)}.`;
+  $("startTask").disabled=false;
+}
+function armOnset(){ _onsetState={armed:true,startT:now(),cross:0,candidate:0}; }
+function disarmOnset(){ _onsetState.armed=false;_onsetState.cross=0; }
+function waitOnset(maxMs){
+  return new Promise(resolve=>{
+    S.onsetResolver=resolve;
+    armOnset();
+    setTimeout(()=>{ if(S.onsetResolver){disarmOnset();const r=S.onsetResolver;S.onsetResolver=null;r(null);} }, maxMs);
+  });
+}
+async function testVoice(){
+  const status=$("calibStatus");status.className="note";status.classList.remove("hidden");
+  status.textContent="Diga uma cor agora (ex.: “azul”)…";
+  resetTrialSpeech(); if(S.config&&S.config.mode==="voice") startRecognition();
+  const t0=now();
+  const onset=await waitOnset(3000);
+  if(onset==null){ status.className="note warn";status.textContent="Não detectei voz. Aproxime o microfone ou reduza a sensibilidade."; stopRecognition(); return; }
+  const rt=onset-t0;
+  await sleep(700); await stopRecognition();
+  const m=findTranscript(t0, now()+50);
+  const detected=m?colorFromTranscript(m):null;
+  status.className="note";
+  status.innerHTML=`Voz detectada em <b>${rt.toFixed(0)} ms</b> após o início da escuta.` +
+    (S.speech.supported? ` Reconhecido: <b>${detected?detected:"(não identificado)"}</b>${m?` <span class="faint">“${m}”</span>`:""}.` : " (Reconhecimento de fala indisponível neste navegador.)");
+}
+
+/* ============================================================
+   SPEECH RECOGNITION (per-trial, content only)
+   ============================================================ */
+function resetTrialSpeech(){ S.speech.trialResults=[]; }
+function buildRecognition(){
+  if(!SR) return null;
+  const rec=new SR();
+  rec.lang=S.speech.lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=4;
+  rec.onresult=(e)=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const res=e.results[i]; const alts=[];
+      for(let j=0;j<res.length;j++) alts.push(res[j].transcript);
+      S.speech.trialResults.push({t:now(),alts,isFinal:res.isFinal});
+    }
+  };
+  rec.onerror=(e)=>{ /* no-speech, aborted, network — tolerated */ };
+  rec.onend=()=>{ S.speech.active=false; if(S.speech._endResolver){const r=S.speech._endResolver;S.speech._endResolver=null;r();} };
+  return rec;
+}
+function startRecognition(){
+  if(!SR||S.config.mode!=="voice") return;
+  if(!S.speech.rec) S.speech.rec=buildRecognition();
+  try{ S.speech.active=true; S.speech.rec.start(); }catch(_){ /* already started */ }
+}
+function stopRecognition(){
+  return new Promise(res=>{
+    if(!SR||S.config.mode!=="voice"||!S.speech.active){ res(); return; }
+    S.speech._endResolver=res;
+    try{ S.speech.rec.stop(); }catch(_){ res(); }
+    setTimeout(()=>{ if(S.speech._endResolver){S.speech._endResolver=null;res();} },900);
+  });
+}
+function findTranscript(tFrom,tTo){
+  // prefer final results, then interim; return first that contains a color, else any text
+  const inWin=S.speech.trialResults.filter(r=>r.t>=tFrom-50 && r.t<=tTo+50);
+  const scan=(arr)=>{ for(const r of arr){ for(const a of r.alts){ if(colorFromTranscript(a)) return a; } } return null; };
+  let hit=scan(inWin.filter(r=>r.isFinal)) || scan(inWin.filter(r=>!r.isFinal));
+  if(hit) return hit;
+  const any=inWin.find(r=>r.alts[0]); return any?any.alts[0]:null;
+}
+
+/* ============================================================
+   STAGE / TRIAL RUNNER
+   ============================================================ */
+const stage={
+  show(){ $("stage").classList.add("on"); },
+  hide(){ $("stage").classList.remove("on"); },
+  fixation(on){ $("fixation").style.display=on?"block":"none"; },
+  stim(t){ const s=$("stimulus"); s.textContent=t.displayWord; s.style.color=t.inkHex; s.style.display="block"; },
+  hideStim(){ $("stimulus").style.display="none"; },
+  feedback(txt,color){ const f=$("feedback"); f.textContent=txt; f.style.color=color; f.style.display="block"; },
+  hideFeedback(){ $("feedback").style.display="none"; },
+  progress(i,n){ $("stageBar").style.width=(n?i/n*100:0)+"%"; $("stageCounter").textContent=`${i} / ${n}`; },
+  phase(txt){ $("stagePhase").textContent=txt; },
+  rt(v){ $("rtReadout").textContent=v==null?"—":v.toFixed(0); },
+  trialNo(v){ $("trialReadout").textContent=v; },
+  lastWord(w){ $("lastWordReadout").innerHTML=`ouvido <b>${w||"—"}</b>`; }
+};
+
+function buildKbdPads(){
+  const wrap=$("kbdPads"); wrap.innerHTML="";
+  const keys=["1","2","3","4"];
+  COLORS.forEach((c,i)=>{
+    const d=document.createElement("div");d.className="kbd-pad";d.style.borderColor=c.hex;
+    d.innerHTML=`<span class="k">tecla ${keys[i]}</span><span style="color:${c.hex}">${c.name}</span>`;
+    d.dataset.color=c.name;
+    d.addEventListener("pointerdown",()=>{ if(S.keyResolver){const r=S.keyResolver;S.keyResolver=null;r({color:c.name,t:now()});} });
+    wrap.appendChild(d);
+  });
+}
+function waitKey(maxMs){
+  return new Promise(resolve=>{
+    S.keyResolver=resolve;
+    setTimeout(()=>{ if(S.keyResolver){const r=S.keyResolver;S.keyResolver=null;r(null);} },maxMs);
+  });
+}
+window.addEventListener("keydown",(e)=>{
+  if(!S.keyResolver) return;
+  const map={"1":0,"2":1,"3":2,"4":3};
+  if(e.key in map){ const c=COLORS[map[e.key]].name; const r=S.keyResolver;S.keyResolver=null;r({color:c,t:now()}); }
+});
+
+async function runTrial(t){
+  if(S.aborted) return;
+  const practice=t.block==="practice";
+  stage.trialNo((practice?"P":"")+(t.index - (practice?0:S.testStartIdx) +1));
+  stage.rt(null); stage.lastWord("—");
+  // fixation + (re)start recognition for this trial
+  resetTrialSpeech();
+  if(S.config.mode==="voice") startRecognition();
+  stage.hideStim(); stage.hideFeedback(); stage.fixation(true);
+  await sleep(S.config.fixationMs);
+  stage.fixation(false);
+  if(S.aborted) return;
+
+  // stimulus on
+  t.stimulusOnset=now();
+  stage.stim(t);
+  let onsetT=null, keyResp=null;
+  if(S.config.mode==="voice"){
+    onsetT=await waitOnset(S.config.maxRtMs);
+  } else {
+    keyResp=await waitKey(S.config.maxRtMs);
+    if(keyResp) onsetT=keyResp.t;
+  }
+  if(S.aborted) return;
+
+  if(onsetT!=null){ t.responded=true; t.rt=onsetT-t.stimulusOnset; stage.rt(t.rt); }
+  else { t.omission=true; t.rt=null; }
+
+  // capture window for speech content, then offset stimulus
+  if(S.config.mode==="voice"){
+    await sleep(S.config.captureMs);
+  }
+  stage.hideStim();
+
+  // score
+  if(S.config.mode==="voice"){
+    await stopRecognition();
+    const tr=findTranscript(t.stimulusOnset, now());
+    t.transcript=tr||""; t.detectedColor=tr?colorFromTranscript(tr):null;
+    stage.lastWord(t.detectedColor||(tr?"?":"—"));
+    if(t.responded){
+      if(t.detectedColor==null) t.correct=null; // uncoded
+      else t.correct = (t.detectedColor===t.expectedColor);
+    } else t.correct=false;
+  } else {
+    if(keyResp){ t.detectedColor=keyResp.color; t.correct=(keyResp.color===t.expectedColor); t.transcript="[key]"; }
+    else t.correct=false;
+    stage.lastWord(t.detectedColor||"—");
+  }
+  // RT validity flag
+  if(t.responded && t.rt!=null && t.rt<S.config.rtFloorMs){ t.excludedRt=true; t.excludeReason="rt<piso"; }
+
+  // practice feedback
+  if(practice && S.config.feedback){
+    let txt,col;
+    if(!t.responded){ txt="sem resposta"; col="#9aa4b1"; }
+    else if(t.correct===true){ txt="✓ correto"; col=getColorHex("verde"); }
+    else if(t.correct===false){ txt="✗ a cor era "+t.expectedColor; col="#ff6b6b"; }
+    else { txt="resposta não reconhecida"; col="#ffd43b"; }
+    stage.feedback(txt,col);
+    await sleep(800);
+    stage.hideFeedback();
+  }
+  if(S.aborted) return;
+  await sleep(S.config.isiMs);
+}
+function getColorHex(name){return COLOR_BY_NAME[name]?COLOR_BY_NAME[name].hex:"#fff";}
+
+async function runSession(){
+  S.aborted=false; stage.show();
+  // ensure audio running (voice) and resume context
+  if(S.config.mode==="voice" && S.audio.ctx && S.audio.ctx.state==="suspended"){ try{await S.audio.ctx.resume();}catch(_){} }
+  // keyboard pads visibility
+  $("kbdPads").style.display=S.config.mode==="keyboard"?"flex":"none";
+  $("stageMeterWrap").style.display=S.config.mode==="voice"?"block":"none";
+  $("voiceReadout").style.display="flex";
+  setThresholdMeters();
+  buildKbdPads();
+
+  const total=S.trials.length;
+  for(let i=0;i<total;i++){
+    if(S.aborted) break;
+    S.idx=i; const t=S.trials[i];
+    stage.phase(t.block==="practice"?"PRÁTICA":"TESTE");
+    stage.progress(i, total);
+    await runTrial(t);
+  }
+  stage.progress(total,total);
+  await stopRecognition();
+  stage.hide();
+  if(!S.aborted){ computeMetrics(); renderResults(); showSection("results"); }
+}
+
+/* ============================================================
+   METRICS
+   ============================================================ */
+function validRts(trials){ return trials.filter(t=>t.block==="test"&&t.correct===true&&t.rt!=null&&!t.excludedRt&&t.rt>=S.config.rtFloorMs&&t.rt<=S.config.maxRtMs).map(t=>t.rt); }
+function condStats(cond){
+  const all=S.trials.filter(t=>t.block==="test"&&t.condition===cond);
+  const responded=all.filter(t=>t.responded);
+  const coded=all.filter(t=>t.correct!==null);
+  const correct=all.filter(t=>t.correct===true);
+  const errors=all.filter(t=>t.correct===false);
+  const uncoded=all.filter(t=>t.correct===null);
+  const omissions=all.filter(t=>!t.responded);
+  const rts=validRts(all);
+  const acc = coded.length? correct.length/coded.length : null;
+  const meanR=mean(rts);
+  return {
+    cond, nTotal:all.length, nResponded:responded.length, nCorrect:correct.length, nError:errors.length,
+    nUncoded:uncoded.length, nOmission:omissions.length, nValidRt:rts.length,
+    accuracy:acc, meanRT:meanR, sdRT:sd(rts), semRT:sem(rts),
+    ies: (meanR!=null&&acc&&acc>0)? meanR/acc : null,
+    q:{p10:quantile(rts,.1),p25:quantile(rts,.25),p50:quantile(rts,.5),p75:quantile(rts,.75),p90:quantile(rts,.9)},
+    rts
+  };
+}
+function grattonStats(){
+  // 2x2 on congruent/incongruent test trials, classified by previous trial condition (cong/incong)
+  const cells={cC:[],cI:[],iC:[],iI:[]};
+  const test=S.trials.filter(t=>t.block==="test");
+  for(const t of test){
+    if(!(t.condition==="congruent"||t.condition==="incongruent")) continue;
+    if(!(t.prevCondition==="congruent"||t.prevCondition==="incongruent")) continue;
+    if(!(t.correct===true&&t.rt!=null&&!t.excludedRt&&t.rt>=S.config.rtFloorMs&&t.rt<=S.config.maxRtMs)) continue;
+    const key=(t.prevCondition==="congruent"?"c":"i")+(t.condition==="congruent"?"C":"I");
+    cells[key].push(t.rt);
+  }
+  const m=k=>mean(cells[k]);
+  const interfAfterCong = (m("cI")!=null&&m("cC")!=null)? m("cI")-m("cC"):null;
+  const interfAfterIncong = (m("iI")!=null&&m("iC")!=null)? m("iI")-m("iC"):null;
+  const cse = (interfAfterCong!=null&&interfAfterIncong!=null)? interfAfterCong-interfAfterIncong:null;
+  return {
+    means:{cC:m("cC"),cI:m("cI"),iC:m("iC"),iI:m("iI")},
+    n:{cC:cells.cC.length,cI:cells.cI.length,iC:cells.iC.length,iI:cells.iI.length},
+    interfAfterCong, interfAfterIncong, cse
+  };
+}
+function computeMetrics(){
+  const con=condStats("congruent"), inc=condStats("incongruent"), neu=condStats("neutral");
+  const interferenceRT = (inc.meanRT!=null&&neu.meanRT!=null)? inc.meanRT-neu.meanRT:null;
+  const facilitationRT = (neu.meanRT!=null&&con.meanRT!=null)? neu.meanRT-con.meanRT:null;
+  const interferenceAcc = (neu.accuracy!=null&&inc.accuracy!=null)? neu.accuracy-inc.accuracy:null;
+  S.metrics={
+    byCondition:{congruent:con,incongruent:inc,neutral:neu},
+    interferenceRT, facilitationRT, interferenceAcc,
+    gratton:grattonStats(),
+    overall:{
+      nTest:S.trials.filter(t=>t.block==="test").length,
+      nUncoded:S.trials.filter(t=>t.block==="test"&&t.correct===null).length,
+      nOmission:S.trials.filter(t=>t.block==="test"&&!t.responded).length
+    }
+  };
+}
+
+/* ============================================================
+   RESULTS RENDERING
+   ============================================================ */
+const CONDPT={congruent:"Congruente",incongruent:"Incongruente",neutral:"Neutra"};
+const CONDCOLOR={congruent:"#2fb36b",incongruent:"#c0334b",neutral:"#6b7480"};
+function renderResults(){
+  const m=S.metrics, p=S.participant;
+  const dt=new Date();
+  $("resMeta").innerHTML=`Participante <b>${p.id}</b>${p.age?` · ${p.age} anos`:""}${p.sex?` · ${p.sex}`:""} · ${dt.toLocaleString("pt-BR")} · modo ${S.config.mode==="voice"?"voz":"teclado"} · ${m.overall.nTest} tentativas de teste`;
+
+  // KPIs
+  const inc=m.byCondition.incongruent, neu=m.byCondition.neutral;
+  $("kpis").innerHTML="";
+  const kpi=(label,val,unit,sub)=>`<div class="kpi"><div class="k-label">${label}</div><div class="k-val">${val}<span class="k-unit"> ${unit||""}</span></div><div class="k-sub">${sub||""}</div></div>`;
+  $("kpis").innerHTML =
+    kpi("Interferência (RT)", fmt(m.interferenceRT,0), "ms", "incongruente − neutra") +
+    kpi("Facilitação (RT)", fmt(m.facilitationRT,0), "ms", "neutra − congruente") +
+    kpi("RT incongruente", fmt(inc.meanRT,0), "ms", `±${fmt(inc.semRT,0)} EPM`) +
+    kpi("Acurácia incongruente", pct(inc.accuracy), "", `${inc.nCorrect}/${inc.nCorrect+inc.nError} codificadas`);
+
+  // condition table
+  const ct=$("condTable");
+  ct.innerHTML=`<thead><tr><th>Condição</th><th>n válidas</th><th>RT médio</th><th>DP</th><th>Acurácia</th><th>IES</th><th>Erros</th><th>Omiss.</th><th>Não cod.</th></tr></thead><tbody>`+
+    ["congruent","neutral","incongruent"].map(c=>{const s=m.byCondition[c];
+      return `<tr><td><span class="cond-dot" style="background:${CONDCOLOR[c]}"></span>${CONDPT[c]}</td><td>${s.nValidRt}</td><td>${fmt(s.meanRT,0)}</td><td>${fmt(s.sdRT,0)}</td><td>${pct(s.accuracy)}</td><td>${fmt(s.ies,0)}</td><td>${s.nError}</td><td>${s.nOmission}</td><td>${s.nUncoded}</td></tr>`;
+    }).join("")+`</tbody>`;
+
+  // effects table
+  const g=m.gratton;
+  $("effectsTable").innerHTML=`<thead><tr><th>Medida</th><th>Valor</th></tr></thead><tbody>`+
+    `<tr><td>Interferência — RT (ms)</td><td>${fmt(m.interferenceRT,1)}</td></tr>`+
+    `<tr><td>Facilitação — RT (ms)</td><td>${fmt(m.facilitationRT,1)}</td></tr>`+
+    `<tr><td>Interferência — acurácia</td><td>${m.interferenceAcc==null?"—":(m.interferenceAcc*100).toFixed(1)+" pp"}</td></tr>`+
+    `<tr><td>Efeito Gratton / CSE (ms)</td><td>${fmt(g.cse,1)}</td></tr>`+
+    `<tr><td>· interferência após congruente</td><td>${fmt(g.interfAfterCong,1)}</td></tr>`+
+    `<tr><td>· interferência após incongruente</td><td>${fmt(g.interfAfterIncong,1)}</td></tr>`+
+    `</tbody>`;
+
+  // quantiles
+  $("quantTable").innerHTML=`<thead><tr><th>Condição</th><th>P10</th><th>P25</th><th>P50</th><th>P75</th><th>P90</th></tr></thead><tbody>`+
+    ["congruent","neutral","incongruent"].map(c=>{const q=m.byCondition[c].q;
+      return `<tr><td>${CONDPT[c]}</td><td>${fmt(q.p10,0)}</td><td>${fmt(q.p25,0)}</td><td>${fmt(q.p50,0)}</td><td>${fmt(q.p75,0)}</td><td>${fmt(q.p90,0)}</td></tr>`;
+    }).join("")+`</tbody>`;
+
+  drawChart();
+  renderReview();
+}
+
+function drawChart(){
+  const cv=$("chart"), ctx=cv.getContext("2d");
+  const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
+  const conds=["congruent","neutral","incongruent"];
+  const data=conds.map(c=>({c,m:S.metrics.byCondition[c].meanRT,e:S.metrics.byCondition[c].semRT}));
+  const vals=data.map(d=>d.m).filter(v=>v!=null);
+  if(!vals.length){ ctx.fillStyle="#8b95a1";ctx.font="14px sans-serif";ctx.fillText("Sem RTs válidos para plotar.",20,40); return; }
+  const maxV=Math.max(...vals)*1.18, padL=58,padB=42,padT=20,padR=20;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  // axes + gridlines
+  ctx.strokeStyle="#e4e8ed";ctx.lineWidth=1;ctx.fillStyle="#8b95a1";ctx.font="11px ui-monospace,monospace";
+  const ticks=5;
+  for(let i=0;i<=ticks;i++){ const v=maxV/ticks*i; const y=padT+plotH-(v/maxV)*plotH;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+    ctx.fillText(v.toFixed(0),8,y+4);
+  }
+  ctx.fillStyle="#5b6470";ctx.save();ctx.translate(16,padT+plotH/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.fillText("RT (ms)",0,0);ctx.restore();
+  const bw=plotW/data.length*0.5;
+  data.forEach((d,i)=>{
+    const cx=padL+plotW/data.length*(i+0.5);
+    if(d.m==null) return;
+    const h=(d.m/maxV)*plotH, y=padT+plotH-h;
+    ctx.fillStyle=CONDCOLOR[d.c];
+    ctx.fillRect(cx-bw/2,y,bw,h);
+    // error bar
+    if(d.e!=null){ const e=(d.e/maxV)*plotH; ctx.strokeStyle="#171a1f";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(cx,y-e);ctx.lineTo(cx,y+e);ctx.moveTo(cx-5,y-e);ctx.lineTo(cx+5,y-e);ctx.moveTo(cx-5,y+e);ctx.lineTo(cx+5,y+e);ctx.stroke(); }
+    // value + label
+    ctx.fillStyle="#171a1f";ctx.font="600 12px ui-monospace,monospace";ctx.textAlign="center";
+    ctx.fillText(d.m.toFixed(0),cx,y-(d.e?(d.e/maxV*plotH):0)-8);
+    ctx.fillStyle="#5b6470";ctx.font="12px sans-serif";
+    ctx.fillText(CONDPT[d.c],cx,padT+plotH+18);
+  });
+  ctx.textAlign="left";
+}
+
+function renderReview(){
+  const test=S.trials.filter(t=>t.block==="test");
+  const m=S.metrics;
+  $("reviewSummary").textContent=`${m.overall.nTest} tentativas de teste · ${m.overall.nUncoded} não codificadas · ${m.overall.nOmission} omissões.`;
+  const rows=test.map(t=>{
+    let tag;
+    if(!t.responded) tag=`<span class="tag na">omissão</span>`;
+    else if(t.correct===true) tag=`<span class="tag ok">correto</span>`;
+    else if(t.correct===false) tag=`<span class="tag err">erro</span>`;
+    else tag=`<span class="tag na">não cod.</span>`;
+    const localN=t.index-S.testStartIdx+1;
+    return `<tr data-i="${t.index}">
+      <td>${localN}</td>
+      <td>${CONDPT[t.condition]}</td>
+      <td>${t.displayWord}</td>
+      <td><span class="cond-dot" style="background:${t.inkHex}"></span>${t.inkColor}</td>
+      <td>${t.detectedColor||"—"}</td>
+      <td class="${t.transcript&&!t.detectedColor?'bad':''}">${t.transcript?`“${t.transcript}”`:"—"}</td>
+      <td>${t.rt!=null?t.rt.toFixed(0):"—"}</td>
+      <td>${tag}</td>
+      <td class="editable" data-edit="${t.index}">correção</td>
+    </tr>`;
+  }).join("");
+  $("reviewTable").innerHTML=`<thead><tr><th>#</th><th>Cond.</th><th>Palavra</th><th>Tinta</th><th>Detect.</th><th>Transcrição</th><th>RT</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody>`;
+  $("reviewTable").querySelectorAll("[data-edit]").forEach(td=>{
+    td.addEventListener("click",()=>openEdit(parseInt(td.dataset.edit,10)));
+  });
+}
+function openEdit(i){
+  const t=S.trials[i];
+  const opts=COLORS.map(c=>c.name).concat(["(sem resposta)"]);
+  const cur=t.detectedColor||"";
+  const choice=prompt(`Tentativa ${i-S.testStartIdx+1} — tinta correta: ${t.inkColor}\nTranscrição: ${t.transcript||"(nenhuma)"}\n\nDigite a cor realmente falada:\n${opts.join(" / ")}`, cur);
+  if(choice==null) return;
+  const norm=strip(choice);
+  if(norm.includes("sem")){ t.detectedColor=null;t.responded=false;t.omission=true;t.correct=false; }
+  else{
+    const c=COLORS.find(c=>c.aliases.includes(norm)||c.name===norm);
+    if(!c){ toast("Cor não reconhecida."); return; }
+    t.detectedColor=c.name; t.responded=true; t.omission=false; t.correct=(c.name===t.expectedColor);
+  }
+  t.manualEdit=true;
+  computeMetrics(); renderResults();
+  toast("Tentativa reclassificada.");
+}
+
+/* ============================================================
+   EXPORTS
+   ============================================================ */
+function fileStamp(){ const d=new Date();const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
+function baseName(){ return `stroop_${strip(S.participant.id).replace(/[^a-z0-9]+/g,"")||"part"}_${fileStamp()}`; }
+function download(filename,content,mime){
+  const blob=new Blob([content],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},100);
+}
+function buildExportObject(){
+  return {
+    instrument:"Stroop por Voz", version:VERSION,
+    exportedAt:new Date().toISOString(),
+    environment:{userAgent:navigator.userAgent, language:navigator.language, speechSupported:S.speech.supported},
+    participant:S.participant,
+    config:S.config,
+    audioCalibration:{noiseFloor:S.audio.noiseFloor, noiseStd:S.audio.noiseStd, threshold:S.audio.threshold, sensitivity:S.audio.sens},
+    metrics:S.metrics,
+    trials:S.trials.map(t=>({
+      index:t.index, localIndex: t.block==="test"?t.index-S.testStartIdx+1:t.index+1,
+      block:t.block, condition:t.condition, word:t.word, inkColor:t.inkColor, expectedColor:t.expectedColor,
+      detectedColor:t.detectedColor, transcript:t.transcript, responseSource:t.responseSource, onsetMethod:t.onsetMethod,
+      rt:t.rt, correct:t.correct, omission:t.omission, prevCondition:t.prevCondition,
+      excludedRt:t.excludedRt, excludeReason:t.excludeReason, manualEdit:t.manualEdit
+    }))
+  };
+}
+function exportJson(){ download(baseName()+".json", JSON.stringify(buildExportObject(),null,2), "application/json"); toast("JSON exportado."); }
+function csvCell(v){ if(v==null)return"";const s=String(v); return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function exportCsvTrials(){
+  const cols=["participant_id","session_datetime","block","local_index","trial_index","condition","word","ink_color","expected_color","detected_color","transcript","response_source","onset_method","rt_ms","correct","omission","prev_condition","excluded_rt","exclude_reason","manual_edit"];
+  const dt=new Date().toISOString();
+  const lines=[cols.join(",")];
+  S.trials.forEach(t=>{
+    const local=t.block==="test"?t.index-S.testStartIdx+1:t.index+1;
+    const row=[S.participant.id,dt,t.block,local,t.index,t.condition,t.word,t.inkColor,t.expectedColor,t.detectedColor,t.transcript,t.responseSource,t.onsetMethod,
+      t.rt!=null?t.rt.toFixed(1):"", t.correct===null?"NA":(t.correct?1:0), t.omission?1:0, t.prevCondition||"", t.excludedRt?1:0, t.excludeReason, t.manualEdit?1:0];
+    lines.push(row.map(csvCell).join(","));
+  });
+  download(baseName()+"_tentativas.csv", lines.join("\n"), "text/csv;charset=utf-8");
+  toast("CSV de tentativas exportado.");
+}
+function exportCsvMetrics(){
+  const m=S.metrics; const rows=[["metric","condition","value"]];
+  ["congruent","neutral","incongruent"].forEach(c=>{const s=m.byCondition[c];
+    rows.push(["mean_rt_ms",c,s.meanRT==null?"":s.meanRT.toFixed(2)]);
+    rows.push(["sd_rt_ms",c,s.sdRT==null?"":s.sdRT.toFixed(2)]);
+    rows.push(["sem_rt_ms",c,s.semRT==null?"":s.semRT.toFixed(2)]);
+    rows.push(["accuracy",c,s.accuracy==null?"":s.accuracy.toFixed(4)]);
+    rows.push(["ies_ms",c,s.ies==null?"":s.ies.toFixed(2)]);
+    rows.push(["n_valid_rt",c,s.nValidRt]);
+    rows.push(["n_correct",c,s.nCorrect]);rows.push(["n_error",c,s.nError]);
+    rows.push(["n_omission",c,s.nOmission]);rows.push(["n_uncoded",c,s.nUncoded]);
+    ["p10","p25","p50","p75","p90"].forEach(q=>rows.push(["rt_"+q+"_ms",c,s.q[q]==null?"":s.q[q].toFixed(2)]));
+  });
+  rows.push(["interference_rt_ms","incong_minus_neutral",m.interferenceRT==null?"":m.interferenceRT.toFixed(2)]);
+  rows.push(["facilitation_rt_ms","neutral_minus_congruent",m.facilitationRT==null?"":m.facilitationRT.toFixed(2)]);
+  rows.push(["interference_accuracy","neutral_minus_incong",m.interferenceAcc==null?"":m.interferenceAcc.toFixed(4)]);
+  const g=m.gratton;
+  rows.push(["gratton_cse_ms","overall",g.cse==null?"":g.cse.toFixed(2)]);
+  rows.push(["interference_after_congruent_ms","",g.interfAfterCong==null?"":g.interfAfterCong.toFixed(2)]);
+  rows.push(["interference_after_incongruent_ms","",g.interfAfterIncong==null?"":g.interfAfterIncong.toFixed(2)]);
+  ["cC","cI","iC","iI"].forEach(k=>rows.push(["gratton_mean_rt_"+k+"_ms","",g.means[k]==null?"":g.means[k].toFixed(2)]));
+  download(baseName()+"_metricas.csv", rows.map(r=>r.map(csvCell).join(",")).join("\n"), "text/csv;charset=utf-8");
+  toast("CSV de métricas exportado.");
+}
+
+/* ----- PDF (lazy jsPDF, fallback to print) ----- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("load "+src));document.head.appendChild(s);});}
+async function ensureJsPDF(){
+  if(window.jspdf&&window.jspdf.jsPDF) return true;
+  await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  try{ await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"); }catch(_){}
+  return !!(window.jspdf&&window.jspdf.jsPDF);
+}
+async function exportPdf(){
+  toast("Gerando PDF…");
+  let ok=false; try{ ok=await ensureJsPDF(); }catch(_){ ok=false; }
+  if(!ok){ printReport(); return; }
+  const { jsPDF }=window.jspdf;
+  const doc=new jsPDF({unit:"pt",format:"a4"});
+  const m=S.metrics,p=S.participant; const W=doc.internal.pageSize.getWidth(); const ML=40; let y=46;
+  doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Teste de Stroop por Voz — Laudo de desempenho",ML,y);
+  y+=18;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(110);
+  doc.text(`Instrumento de pesquisa (Stroop por Voz v${VERSION}). Sem valor diagnóstico isolado.`,ML,y);
+  doc.setTextColor(20);y+=22;doc.setFontSize(10);
+  const dt=new Date().toLocaleString("pt-BR");
+  const meta=[`Participante: ${p.id}`,p.age?`Idade: ${p.age}`:null,p.sex?`Sexo: ${p.sex}`:null,p.education?`Escolaridade: ${p.education} anos`:null,`Data: ${dt}`,`Modo: ${S.config.mode==="voice"?"voz":"teclado"}`,`Tentativas/cond.: ${S.config.trialsPerCondition}`].filter(Boolean);
+  doc.text(meta.join("   |   "),ML,y,{maxWidth:W-2*ML});y+=10;
+  if(p.notes){y+=12;doc.setTextColor(90);doc.setFontSize(9);doc.text("Obs.: "+p.notes,ML,y,{maxWidth:W-2*ML});doc.setTextColor(20);}
+  y+=18;
+
+  const head=[["Condição","n","RT médio (ms)","DP","Acurácia","IES","Erros","Omiss.","Não cod."]];
+  const body=["congruent","neutral","incongruent"].map(c=>{const s=m.byCondition[c];return [CONDPT[c],s.nValidRt,fmt(s.meanRT,0),fmt(s.sdRT,0),pct(s.accuracy),fmt(s.ies,0),s.nError,s.nOmission,s.nUncoded];});
+  if(doc.autoTable){
+    doc.autoTable({startY:y,head,body,theme:"grid",styles:{font:"helvetica",fontSize:9,cellPadding:4},headStyles:{fillColor:[11,114,133],textColor:255},margin:{left:ML,right:ML}});
+    y=doc.lastAutoTable.finalY+18;
+  } else { y=manualTable(doc,ML,y,head,body)+18; }
+
+  // effects
+  const g=m.gratton;
+  const eHead=[["Medida","Valor"]];
+  const eBody=[
+    ["Interferência — RT (ms)",fmt(m.interferenceRT,1)],
+    ["Facilitação — RT (ms)",fmt(m.facilitationRT,1)],
+    ["Interferência — acurácia (pp)",m.interferenceAcc==null?"—":(m.interferenceAcc*100).toFixed(1)],
+    ["Efeito Gratton / CSE (ms)",fmt(g.cse,1)],
+    ["  · interferência após congruente",fmt(g.interfAfterCong,1)],
+    ["  · interferência após incongruente",fmt(g.interfAfterIncong,1)],
+  ];
+  const qHead=[["Quantis RT (ms)","P10","P25","P50","P75","P90"]];
+  const qBody=["congruent","neutral","incongruent"].map(c=>{const q=m.byCondition[c].q;return[CONDPT[c],fmt(q.p10,0),fmt(q.p25,0),fmt(q.p50,0),fmt(q.p75,0),fmt(q.p90,0)];});
+  if(doc.autoTable){
+    doc.autoTable({startY:y,head:eHead,body:eBody,theme:"plain",styles:{fontSize:9,cellPadding:3},headStyles:{fontStyle:"bold",textColor:[11,114,133]},margin:{left:ML,right:W/2}});
+    const y2=doc.lastAutoTable.finalY;
+    doc.autoTable({startY:y,head:qHead,body:qBody,theme:"grid",styles:{fontSize:8.5,cellPadding:3},headStyles:{fillColor:[60,67,75],textColor:255},margin:{left:W/2-10,right:ML}});
+    y=Math.max(y2,doc.lastAutoTable.finalY)+16;
+  } else { y=manualTable(doc,ML,y,eHead,eBody)+10; y=manualTable(doc,ML,y,qHead,qBody)+16; }
+
+  // chart image
+  try{ const img=$("chart").toDataURL("image/png"); const iw=W-2*ML, ih=iw*(300/820);
+    if(y+ih>780){doc.addPage();y=46;} doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("RT médio por condição",ML,y);y+=8;
+    doc.addImage(img,"PNG",ML,y,iw,ih);y+=ih+16; }catch(_){}
+
+  // note
+  if(y>740){doc.addPage();y=46;}
+  doc.setFont("helvetica","italic");doc.setFontSize(8);doc.setTextColor(110);
+  const note="Nota metodológica: RT estimado por início de voz (limiar de energia do microfone), resolução ~16 ms; voice keys de amplitude podem antecipar/atrasar o início acústico real. Acurácia codificada por reconhecimento de fala; tentativas 'não codificadas' requerem revisão manual. RT médio sobre tentativas corretas e válidas (piso "+S.config.rtFloorMs+" ms).";
+  doc.text(note,ML,y,{maxWidth:W-2*ML});
+  doc.save(baseName()+".pdf");
+  toast("PDF exportado.");
+}
+function manualTable(doc,x,y,head,body){
+  doc.setFontSize(9);const colW=(doc.internal.pageSize.getWidth()-2*x)/head[0].length;
+  doc.setFont("helvetica","bold");head[0].forEach((h,i)=>doc.text(String(h),x+i*colW,y));y+=14;
+  doc.setFont("helvetica","normal");
+  body.forEach(r=>{r.forEach((c,i)=>doc.text(String(c),x+i*colW,y));y+=13;});
+  return y;
+}
+function printReport(){
+  const m=S.metrics,p=S.participant;
+  const row=(c)=>{const s=m.byCondition[c];return `<tr><td>${CONDPT[c]}</td><td>${s.nValidRt}</td><td>${fmt(s.meanRT,0)}</td><td>${fmt(s.sdRT,0)}</td><td>${pct(s.accuracy)}</td><td>${fmt(s.ies,0)}</td></tr>`;};
+  const w=window.open("","_blank");
+  if(!w){toast("Permita pop-ups para gerar o PDF via impressão.");return;}
+  w.document.write(`<html><head><title>${baseName()}</title><meta charset="utf-8">
+  <style>body{font-family:system-ui,Arial,sans-serif;color:#171a1f;padding:32px;max-width:760px;margin:auto}
+  h1{font-size:18px}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+  th,td{border:1px solid #cfd6dd;padding:6px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+  th{background:#0b7285;color:#fff}.muted{color:#5b6470;font-size:12px}</style></head><body>
+  <h1>Teste de Stroop por Voz — Laudo</h1>
+  <p class="muted">Participante ${p.id}${p.age?` · ${p.age} anos`:""} · ${new Date().toLocaleString("pt-BR")} · modo ${S.config.mode}</p>
+  <table><thead><tr><th>Condição</th><th>n</th><th>RT médio</th><th>DP</th><th>Acurácia</th><th>IES</th></tr></thead>
+  <tbody>${row("congruent")}${row("neutral")}${row("incongruent")}</tbody></table>
+  <table><tbody>
+  <tr><td>Interferência — RT (ms)</td><td>${fmt(m.interferenceRT,1)}</td></tr>
+  <tr><td>Facilitação — RT (ms)</td><td>${fmt(m.facilitationRT,1)}</td></tr>
+  <tr><td>Efeito Gratton / CSE (ms)</td><td>${fmt(m.gratton.cse,1)}</td></tr>
+  </tbody></table>
+  <p class="muted">RT por início de voz (~16 ms de resolução). Instrumento de pesquisa, sem valor diagnóstico isolado.</p>
+  <script>window.onload=function(){setTimeout(function(){window.print();},250);}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function showSection(name){
+  ["setup","calib","results"].forEach(s=>$(s).classList.toggle("hidden",s!==name));
+  S.phase=name; window.scrollTo(0,0);
+}
+function abortSession(){
+  S.aborted=true; disarmOnset();
+  if(S.onsetResolver){const r=S.onsetResolver;S.onsetResolver=null;r(null);}
+  if(S.keyResolver){const r=S.keyResolver;S.keyResolver=null;r(null);}
+  stopRecognition(); stage.hide(); showSection("setup");
+  toast("Tarefa encerrada.");
+}
+
+/* ============================================================
+   WIRE UP
+   ============================================================ */
+function wire(){
+  renderLegend($("legendSetup"));
+  detectEnv();
+
+  // sensitivity sliders mirror
+  const syncSens=(v)=>{S.audio.sens=parseFloat(v);$("cSens").value=v;$("cSens2").value=v;$("sensVal").textContent=parseFloat(v).toFixed(1)+"×";$("sensVal2").textContent=parseFloat(v).toFixed(1)+"×";if(S.audio.ctx)recomputeThreshold();};
+  $("cSens").addEventListener("input",e=>syncSens(e.target.value));
+  $("cSens2").addEventListener("input",e=>syncSens(e.target.value));
+
+  $("cMode").addEventListener("change",()=>{
+    const kbd=$("cMode").value==="keyboard";
+    $("setupHint").textContent=kbd?"Modo teclado: a calibração de microfone é opcional.":"";
+  });
+
+  $("toCalib").addEventListener("click",()=>{
+    readConfig(); buildTrials();
+    renderLegend($("legendSetup"));
+    showSection("calib");
+    // keyboard mode: allow starting without mic
+    if(S.config.mode==="keyboard"){ $("micGate").classList.add("hidden"); $("calibPanel").classList.add("hidden"); $("startTask").disabled=false; }
+    else { $("micGate").classList.remove("hidden"); $("startTask").disabled=true; }
+  });
+  $("backToSetup").addEventListener("click",()=>showSection("setup"));
+
+  $("grantMic").addEventListener("click",async()=>{
+    $("micMsg").textContent="Solicitando acesso…";
+    try{ await initAudio(); $("micGate").classList.add("hidden"); $("calibPanel").classList.remove("hidden"); recomputeThreshold(); }
+    catch(err){ $("micMsg").textContent="Não foi possível acessar o microfone: "+err.message+". Verifique permissões/HTTPS ou use o modo teclado."; }
+  });
+  $("measureNoise").addEventListener("click",measureNoise);
+  $("testVoice").addEventListener("click",testVoice);
+
+  $("startTask").addEventListener("click",async()=>{
+    if(S.config.mode==="voice" && !S.audio.ctx){ try{await initAudio();}catch(_){toast("Microfone indisponível.");return;} }
+    runSession();
+  });
+  $("abortBtn").addEventListener("click",abortSession);
+
+  $("expPdf").addEventListener("click",exportPdf);
+  $("expJson").addEventListener("click",exportJson);
+  $("expCsvTrials").addEventListener("click",exportCsvTrials);
+  $("expCsvMetrics").addEventListener("click",exportCsvMetrics);
+  $("restart").addEventListener("click",()=>{ S.trials=[];S.metrics=null;S.idx=0; showSection("setup"); });
+
+  // install prompt
+  let deferred=null;
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").classList.remove("hidden");});
+  $("installBtn").addEventListener("click",async()=>{ if(!deferred)return; deferred.prompt(); await deferred.userChoice; deferred=null; $("installBtn").classList.add("hidden"); });
+
+  // try registering a companion service worker if present (optional, enables full offline)
+  if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+}
+document.addEventListener("DOMContentLoaded",wire);
+</script>
+</body>
+</html>
